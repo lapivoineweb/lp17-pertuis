@@ -30,7 +30,7 @@ async function photos(x){
   if(!validPhoto(path)||!path.startsWith(x.store+'/'+x.r+'/'))continue
   try{
    const res=await fetch(bucket+'authenticated/lp17-photos/'+path,{headers:headers()})
-   if(!res.ok)throw Error()
+   if(!res.ok){img.alt=path.endsWith("-90.jpg")?"普通照片已到期或暂不可用":"照片暂不可用";continue}
    const file=await res.blob()
    if(auth===token&&img.isConnected&&modal.open){img.src=URL.createObjectURL(file);images.push(img.src)}
   }catch{img.alt='照片暂时无法打开'}
@@ -77,7 +77,7 @@ async function save(msg,item){
   for(const key of ['id','rev','store','when','time','last'])delete payload[key]
   for(const entry of payload.log||[]){
    if(!entry[2]?.startsWith('data:image/jpeg;base64,'))continue
-   const blob=await (await fetch(entry[2])).blob(),path=shop+'/'+payload.r+'/'+crypto.randomUUID()+'.jpg'
+   const blob=await (await fetch(entry[2])).blob(),path=shop+'/'+payload.r+'/'+crypto.randomUUID()+(modal.querySelector("[name=important]")?.checked?"-1":"-90")+".jpg"
    const photo=await fetch(bucket+'lp17-photos/'+path,{method:'POST',headers:{...headers(),'Content-Type':'image/jpeg'},body:blob})
    if(!photo.ok)throw Error('上传失败')
    entry[2]=path
@@ -186,11 +186,11 @@ app.innerHTML='<header><span style="display:flex;align-items:center;gap:8px"><sp
 function normal(k){if(r===2)return;s.done[k]=now();save('已记录正常',{normal:true,r,k})}
 function show(title,html){modal.innerHTML='<section><strong>'+esc(title)+'</strong>'+btn('关闭','modal.close()','plain')+'</section>'+html;modal.showModal();modal.scrollTop=0}
 function view(i){show(roles[i]+' · 今日明细',tasks[i].map(t=>'<div class="line"><small>'+groups[i][t.g]+'</small><section>'+t.n+'<small>'+(s.done[t.k]?'正常 '+s.done[t.k]:issue(t)?states[issue(t).status]+' '+issue(t).log[0][0]:t.optional?'按需或到期':'待检查')+'</small></section></div>').join(''))}
-const photo='<label>现场照片（选填）<input type=file name=pic accept="image/*"></label>'
+const photo='<label>现场照片（选填）<input type=file name=pic accept="image/*"></label><label><input style="width:auto" type=checkbox name=important> 重要照片，长期保存</label><small>未勾选的照片上传满 90 天后清理，问题文字保留。</small>'
 async function picture(file){if(!file.size)return '';let im=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,768/Math.max(im.width,im.height));c.width=im.width*scale;c.height=im.height*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 function form(title,html,action){show(title,'<form>'+html+'<button class="wide primary">保存记录</button></form>');let f=modal.querySelector('form');f.onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(f)),b=f.querySelector('.primary');b.disabled=true;try{let pic=await picture(data.pic);if(modal.open&&f.isConnected)action(data,pic)}catch{alert('无法读取照片，请换一张或不选照片。')}finally{b.disabled=false}}}
 function create(k){let t=tasks.flat().find(v=>v.k===k),time=now();form(names[shop]+' · '+(t?t.n:'临时发现问题'),'<p>发现时间 '+time+' · '+roles[r]+'</p>'+(r===2?'<label>负责岗位<select name=role><option value=0>厨师长</option><option value=1>大厅经理</option></select></label>':'')+'<label>问题描述<textarea required name=desc placeholder="位置、发现的情况"></textarea></label>'+photo+'<label>处理办法<input name=plan placeholder="可稍后补充"></label><label>处理人员<input name=owner placeholder="姓名或岗位"></label><label>今日完成期限<input type=time name=due></label>',(d,pic)=>{let log=[[time,roles[r]+' · 发现问题',pic]];if(d.plan)log.push([now(),roles[r]+' · '+d.plan]);s.issues.unshift({k,r:+(d.role??r),n:t?t.n:'临时发现',desc:d.desc,owner:d.owner,due:d.due,status:d.plan?1:0,log});if(!t){page=1;filter='all'};save('已登记问题',s.issues[0])})}
-function detail(i,history=false){let x=(history?reportRows:s.issues)[i];show(x.n+' · '+states[x.status],'<small>'+names[x.store]+' · '+esc(x.when)+'</small><h2>'+esc(x.desc)+'</h2><small>'+roles[x.r]+' · '+esc(x.owner||'待安排')+' · '+esc(x.due||'未设期限')+'</small>'+x.log.map(([time,msg,pic])=>'<div class="line"><small>'+time+'</small><br>'+esc(msg)+(pic?'<img alt="加载照片" data-file="'+pic+'">':'')+'</div>').join('')+(history?'':r===2?'<p>由负责岗位处理和复查</p>':x.status===3?'':x.status===2?btn('复查通过','edit('+i+',3)','wide primary')+btn('未通过，继续处理','edit('+i+',1)','wide bad'):btn('登记处理办法','edit('+i+',1)','wide ok')+btn('记录处理结果，提交复查','edit('+i+',2)','wide primary')));photos(x)}
+function detail(i,history=false){let x=(history?reportRows:s.issues)[i];show(x.n+' · '+states[x.status],'<small>'+names[x.store]+' · '+esc(x.when)+'</small><h2>'+esc(x.desc)+'</h2><small>'+roles[x.r]+' · '+esc(x.owner||'待安排')+' · '+esc(x.due||'未设期限')+'</small>'+x.log.map(([time,msg,pic])=>'<div class="line"><small>'+time+'</small><br>'+esc(msg)+(pic?'<br><small>'+(pic.endsWith('-90.jpg')?'普通照片，保留 90 天':pic.endsWith('-1.jpg')?'重要照片，长期保存':'历史照片，长期保存')+'</small><img alt="加载照片" data-file="'+pic+'">':'')+'</div>').join('')+(history?'':r===2?'<p>由负责岗位处理和复查</p>':x.status===3?'':x.status===2?btn('复查通过','edit('+i+',3)','wide primary')+btn('未通过，继续处理','edit('+i+',1)','wide bad'):btn('登记处理办法','edit('+i+',1)','wide ok')+btn('记录处理结果，提交复查','edit('+i+',2)','wide primary')));photos(x)}
 function edit(i,status){let x=s.issues[i];form(states[status],'<label>'+['','处理办法','处理结果','复查结果'][status]+'<textarea required name=msg></textarea></label><label>处理人员<input name=owner required></label>'+photo,(d,pic)=>{x.owner=d.owner;x.status=status;x.log.push([parisDay()+' '+now(),roles[r]+' · '+states[status]+' · '+d.msg,pic]);save('已更新 · '+states[status],x)});modal.querySelector('input[name=owner]').value=x.owner||''}
 const localDemo=false
 const accounts=['chef','hall','boss']
