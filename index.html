@@ -4,7 +4,7 @@
 
 body{background:#e8e3dd;color:#302628}main,dialog{background:#faf7f1}header{color:#70243a}small,.muted,.note{color:#766966}.tabs{background:#efe8e0}.tabs button{color:#75625e}.tabs .on,.primary,nav .add{background:#732740;color:white}.hero{background:linear-gradient(115deg,#512030,#893450);padding:17px 19px;border-radius:20px}.hero small{color:#f9ded3}.hero progress{margin-top:14px;height:7px;appearance:none}.hero progress::-webkit-progress-bar{background:#ffffff33;border-radius:10px}.hero progress::-webkit-progress-value{background:#f9d79d;border-radius:10px}.sketch{position:absolute;right:13px;top:7px;width:119px;color:#ffdda9}.card{border-color:#eee5da;box-shadow:0 3px 8px #50230004}.card summary{font-size:17px}.card details p{color:#75635a}.actions button{padding:14px}.actions .ok{background:#206451;color:white}.actions .bad{background:#fcece5}nav button{color:#746463}nav .active{color:#732740;background:#f8e9ec}progress{accent-color:#732740}.alert{display:flex;align-items:center;text-align:left;background:#f8e8d2;color:#85421b;gap:12px;width:100%;margin-top:14px}.alert span{flex:1}.alert small{display:block;color:#825839;font-weight:400}.alert i{font-style:normal;font-size:23px}.shift{font-size:13px;color:#815f54;margin-top:16px}.done{padding:12px}.card strong{display:block;margin:6px 0}.card section small{min-width:0}select{max-width:52%}label select{max-width:100%}h1{font-size:24px}.note{line-height:2}.pill{flex-shrink:0}.hero .big{font: bold 37px Georgia}.stats{margin-top:9px;padding-top:10px}.sketch svg{display:block;width:100%}
 .welcome{text-align:center;background:linear-gradient(140deg,#512030,#893450);border-radius:24px;padding:27px 0 62px;color:#ffdfb4;font:12px Georgia;letter-spacing:4px}.welcome b{display:block;font: bold 23px Georgia;letter-spacing:3px;margin:12px 0 7px}.crest{width:75px;margin:auto}.crest svg{display:block;stroke-width:1.6}#signin{margin:-36px 12px 16px;padding:23px;box-shadow:0 10px 24px #4211210c}#signin input{padding:14px;border-color:#e4ddd4}#signin h1{margin-top:5px}#signin .primary{padding:15px;font-size:16px}#err{color:#a63628;font-size:14px}#signin+details{margin:0 12px}#signin+details summary{font-size:14px}.who{padding:10px 14px;background:#efe8e0;border-radius:14px}.who small{display:block;overflow-wrap:anywhere}.who button{flex-shrink:0}main:has(#signin){padding-bottom:20px}
-</style><main id="app"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
+table{border-collapse:collapse;width:100%;font-size:13px;background:white;margin:10px 0;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid #eee6de}th{background:#722640;color:white;font-weight:500}td:first-child{padding-left:9px}td small{font-size:11px}td button{padding:7px 4px!important}section select{width:48%}dialog img{display:block}input[type=date]{min-height:44px}</style><main id="app"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>window.LP17_CONFIG={url:'https://rzoibnvhkcknikapygpw.supabase.co',publishableKey:'sb_publishable_ThQNre5JcoGeSSNOMosAKA_S_6_9iw1'}
 </script><script>
 const groups=[
@@ -15,53 +15,137 @@ const tasks=[[kitchen,food,supply,[['工位冰箱与日期标签','设备清洁�
 const roles=['厨师长','大厅经理','老板'],states=['发现问题','处理中','待复查','已解决'],key='lp17-rounds-demo-v2',now=()=>new Date().toLocaleTimeString('zh-CN',{timeZone:'Europe/Paris',hour12:false}),day=new Date().toLocaleDateString('zh-CN',{timeZone:'Europe/Paris',month:'long',day:'numeric',weekday:'short'})
 let r=0,page=0,filter='all',s, timer
 const parisDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})
-let cloudDate,versions
+const names={pertuis:'Pertuis',marignane:'Marignane'}
+let cloudDate,versions,shop,historyDate,reportRows=[],reportShop='',reportTeam='',allToday=[],images=[]
+const cfg=window.LP17_CONFIG
+const headers=()=>({apikey:cfg.publishableKey,Authorization:'Bearer '+token})
+const bucket=cfg.url+'/storage/v1/object/'
+const validPhoto=p=>typeof p==='string'&&/^(pertuis|marignane)\/[01]\/[a-f0-9-]+\.jpg$/.test(p)
+function release(){images.forEach(url=>URL.revokeObjectURL(url));images=[]}
+modal.addEventListener('close',release)
+async function photos(x){
+ const auth=token
+ for(const img of modal.querySelectorAll('img[data-file]')){
+  const path=img.dataset.file
+  if(!validPhoto(path)||!path.startsWith(x.store+'/'+x.r+'/'))continue
+  try{
+   const res=await fetch(bucket+'authenticated/lp17-photos/'+path,{headers:headers()})
+   if(!res.ok)throw Error()
+   const file=await res.blob()
+   if(auth===token&&img.isConnected&&modal.open){img.src=URL.createObjectURL(file);images.push(img.src)}
+  }catch{img.alt='照片暂时无法打开'}
+ }
+}
 async function api(path,method='GET',body){
- const {url,publishableKey}=window.LP17_CONFIG
- const response=await fetch(url+'/rest/v1/lp17_checks'+path,{method,headers:{apikey:publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
+ const response=await fetch(cfg.url+'/rest/v1/lp17_checks'+path,{method,headers:{...headers(),'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
  if(!response.ok)throw Error('云端请求失败，请重新登录后核对')
  return response.json()
 }
+const timeOf=stamp=>new Date(stamp).toLocaleTimeString('zh-CN',{timeZone:'Europe/Paris',hour12:false})
+function unpack(row){
+ const {id,item,team,store,rev,changed,created_at}=row
+ if(!item||item.r!==team)return null
+ const log=(Array.isArray(item.log)?item.log:[]).filter(Array.isArray).map(([time,msg,pic])=>[/^(?:\d{4}-\d{2}-\d{2} )?\d\d:\d\d:\d\d$/.test(time)?time:'—',String(msg),validPhoto(pic)?pic:''])
+ return {...item,id,store,rev,log,when:id.slice(0,10),time:item.normal?timeOf(changed):log[0]?.[0]||timeOf(created_at),last:timeOf(changed)}
+}
 async function loadCloud(){
  const session=token,date=parisDay()
- const rows=await api('?id=like.'+date+'*&order=changed.desc')
+ const rows=await api('?or=(id.like.'+date+'*,item->>status.in.(0,1,2))&order=changed.desc')
  if(!session||session!==token)throw Error('请重新登录')
- const next={done:{},issues:[]},rev=new Map()
- for(const {id,item,team,rev:v,changed} of rows){
-  if(!item||item.r!==team)continue
-  rev.set(id,v)
-  if(item.normal){next.done[item.k]=new Date(changed).toLocaleTimeString('zh-CN',{timeZone:'Europe/Paris',hour12:false});continue}
-  if(!Array.isArray(item.log)||!item.log.length)continue
-  item.log=item.log.filter(Array.isArray).map(([time,msg,pic])=>[esc(time),msg,typeof pic==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(pic)?pic:''])
-  if(!item.log.length)continue
-  next.issues.push({...item,id})
+ allToday=rows.map(unpack).filter(Boolean)
+ versions=new Map(allToday.map(x=>[x.id,x.rev]))
+ cloudDate=date;selectShop(shop);if(identity?.role===2)await checkSpace()
+}
+function selectShop(value){
+ shop=value;s={done:{},issues:[]}
+ for(const x of allToday.filter(v=>v.store===shop)){
+  if(x.normal)s.done[x.k]=x.time
+  else if(x.log.length)s.issues.push(x)
  }
- s=next;versions=rev;cloudDate=date
 }
 async function sync(){
  app.inert=true
- try{await loadCloud();render()}catch(e){alert(e.message)}finally{app.inert=false}
+ try{await loadCloud();if(page===2)await report(historyDate);else render()}catch(e){alert(e.message)}finally{app.inert=false}
 }
 async function save(msg,item){
  const session=token
  app.inert=modal.inert=true
  try{
-  if(cloudDate!==parisDay())throw Error('已跨日，请刷新页面')
-  const id=item.id||cloudDate+'-'+(item.k||crypto.randomUUID()),rev=versions.get(id)
-  const rows=rev?await api('?id=eq.'+encodeURIComponent(id)+'&rev=eq.'+rev,'PATCH',{item}):await api('','POST',{id,team:item.r,item})
-  if(rows.length!==1)throw Error('记录已更新，请刷新核对')
+  if(cloudDate!==parisDay())throw Error('已跨日')
+  const id=item.id||cloudDate+'-'+(shop==='marignane'?'mar-':'')+(item.k||crypto.randomUUID()),rev=versions.get(id)
+  const payload={...item}
+  for(const key of ['id','rev','store','when','time','last'])delete payload[key]
+  for(const entry of payload.log||[]){
+   if(!entry[2]?.startsWith('data:image/jpeg;base64,'))continue
+   const blob=await (await fetch(entry[2])).blob(),path=shop+'/'+payload.r+'/'+crypto.randomUUID()+'.jpg'
+   const photo=await fetch(bucket+'lp17-photos/'+path,{method:'POST',headers:{...headers(),'Content-Type':'image/jpeg'},body:blob})
+   if(!photo.ok)throw Error('上传失败')
+   entry[2]=path
+  }
+  if(token!==session)return
+  const rows=rev?await api('?id=eq.'+encodeURIComponent(id)+'&rev=eq.'+rev,'PATCH',{item:payload}):await api('','POST',{id,store:shop,team:item.r,item:payload})
+  if(rows.length!==1)throw Error('版本冲突')
   await loadCloud()
   modal.close();render();toast.textContent=msg+' · 已同步'
   clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',2100)
  }catch(e){if(token===session)loginPage('未确认保存，请重新登录核对，避免重复提交')}
  finally{app.inert=modal.inert=false}
 }
+function switchShop(v){selectShop(v);go(r)}
+function picker(){
+ return '<div class="tabs" style="margin-top:12px">'+Object.keys(names).map(k=>btn(names[k],"switchShop('"+k+"')",shop===k?'on':'')).join('')+'</div>'
+}
+async function report(date){
+ if(!date)return
+ const auth=token
+ app.inert=true
+ try{
+  const data=await api('?id=like.'+date+'*&order=changed.desc')
+  if(auth!==token)return
+  historyDate=date;reportRows=data.map(unpack).filter(Boolean);page=2;render()
+ }catch{alert('记录加载失败，请重试')}finally{app.inert=false}
+}
+function table(){
+ const shops=(r===2?Object.keys(names):[shop]).filter(k=>!reportShop||k===reportShop)
+ const teams=(r===2?[0,1]:[r]).filter(i=>reportTeam===''||i===+reportTeam)
+ const select=(key,choices,value)=>'<select onchange="'+key+'=this.value;render()">'+choices.map(([v,name])=>'<option value="'+v+'" '+(String(v)===value?'selected':'')+'>'+name+'</option>').join('')+'</select>'
+ let summary='',lines=''
+ for(const loc of shops)for(const team of teams){
+  const list=reportRows.filter(x=>x.store===loc&&x.r===team)
+  const expected=tasks[team].filter(t=>!t.optional||list.some(x=>x.k===t.k))
+  const count=expected.filter(t=>list.some(x=>x.k===t.k)).length
+  const bad=list.filter(x=>!x.normal)
+  summary+='<tr><td>'+names[loc]+'<br>'+roles[team]+'</td><td>'+count+'/'+expected.length+'</td><td>'+list.filter(x=>x.normal).length+'</td><td>'+bad.length+'</td><td>'+bad.filter(x=>x.status!==3).length+'</td></tr>'
+  lines+='<h2>'+names[loc]+' · '+roles[team]+'</h2><table><tr><th>项目 / 时段</th><th>检查时间</th><th>结果</th></tr>'
+  function line(t,x){
+   return '<tr><td>'+esc(t?.n||x.n)+'<br><small>'+(t?groups[team][t.g]:'临时')+'</small></td><td>'+(x?x.time:'—')+'</td><td>'+(!x?'无记录':x.normal?'正常':btn(states[x.status]+' ›','past('+reportRows.indexOf(x)+')','pill '+(x.status===3?'ok':'bad')))+'</td></tr>'
+  }
+  lines+=list.map(x=>line(tasks[team].find(t=>t.k===x.k),x)).join('')+expected.filter(t=>!list.some(x=>x.k===t.k)).map(t=>line(t)).join('')+'</table>'
+ }
+ return '<label>巡检日期（巴黎）<input type="date" max="'+parisDay()+'" value="'+historyDate+'" onchange="report(this.value)"></label>'+(r===2?'<section>'+select('reportShop',[['','两家门店'],...Object.entries(names)],reportShop)+select('reportTeam',[['','全部岗位'],[0,roles[0]],[1,roles[1]]],reportTeam)+'</section>':'')+'<h2>巡检日报</h2><table><tr><th>门店 / 岗位</th><th>已检</th><th>正常</th><th>问题</th><th>未结</th></tr>'+summary+'</table><small>问题含临时登记，按发现日统计，处理状态为最新结果。应检按现有模板计算，无排班判断。</small>'+lines
+}
+function past(i){detail(i,true)}
+let capacity
+async function checkSpace(){
+ const session=token
+ try{
+ const res=await fetch(cfg.url+'/rest/v1/rpc/lp17_capacity',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:'{}'})
+ const data=await res.json()
+ if(session===token&&res.ok&&data)capacity=data
+ }catch{}
+}
+function spaceInfo(){
+ if(!capacity)return ''
+ const db=capacity.db/5000000,files=capacity.photos/10000000
+ const level=[95,85,70].find(x=>Math.max(db,files)>=x)
+ return '<div class="card '+(level?'bad':'')+'"><strong>'+(level?'容量提醒 · 已达 '+level+'%':'存储用量')+'</strong><small>数据库 '+db.toFixed(1)+'% · 照片 '+files.toFixed(2)+'%<br>每日核对 '+new Date(capacity.time).toLocaleDateString('zh-CN',{timeZone:'Europe/Paris'})+' · '+capacity.records+' 条记录</small></div>'
+}
 
-const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),flower='<svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor">'+Array.from({length:14},(_,i)=>'<ellipse rx="15" ry="24" cy="-23" transform="rotate('+i*360/14+')"/>').join('')+'</svg>',btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',issue=t=>s.issues.find(x=>x.k===t.k),checked=t=>s.done[t.k]||issue(t),visible=x=>r===2||x.r===r,issues=()=>s.issues.filter(visible),openCount=()=>issues().filter(x=>x.status!==3).length
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),flower='<svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor">'+Array.from({length:14},(_,i)=>'<ellipse rx="15" ry="24" cy="-23" transform="rotate('+i*360/14+')"/>').join('')+'</svg>',btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',issue=t=>s.issues.find(x=>x.k===t.k&&x.when===cloudDate),checked=t=>s.done[t.k]||issue(t),visible=x=>r===2||x.r===r,issues=()=>s.issues.filter(visible),openCount=()=>issues().filter(x=>x.status!==3).length
 function stats(i){let a=tasks[i].filter(t=>!t.optional||checked(t)),n=a.filter(checked).length;return [n,a.length,Math.round(n*100/a.length)]}
-function go(i,p=0){if(!identity||identity.role!==i)return;r=i;page=p;filter='all';render();scrollTo(0,0)}
+function go(i,p=0){if(!identity||identity.role!==i)return;if(p===2)return report(parisDay());r=i;page=p;filter='all';render();scrollTo(0,0)}
 
-function card(x){return '<div class="card" onclick="detail('+s.issues.indexOf(x)+')"><section><small>'+roles[x.r]+' · '+esc(x.n)+'</small><b class="pill '+(x.status===3?'ok':x.status?'gold':'bad')+'">'+states[x.status]+'</b></section><strong>'+esc(x.desc)+'</strong><section><small>'+x.log[0][0]+' · '+esc(x.owner||'待安排')+(x.due?' · 期限 '+esc(x.due):'')+'</small><button class="plain">详情 ›</button></section></div>'}
+function card(x){return '<div class="card" onclick="detail('+s.issues.indexOf(x)+')"><section><small>'+roles[x.r]+' · '+esc(x.n)+'</small><b class="pill '+(x.status===3?'ok':x.status?'gold':'bad')+'">'+states[x.status]+'</b></section><strong>'+esc(x.desc)+'</strong><section><small>'+esc(x.when)+' '+x.log[0][0]+' · '+esc(x.owner||'待安排')+(x.due?' · 期限 '+esc(x.due):'')+'</small><button class="plain">详情 ›</button></section></div>'}
 function task(t){
  const x=issue(t),a=s.done[t.k],k="'"+t.k+"'"
  return `<div class="card ${checked(t)?'done':''}"><section><details ${checked(t)?'':'open'}><summary>${t.n}</summary><p>${t.d}</p></details>${x?btn(states[x.status]+' ›','detail('+s.issues.indexOf(x)+')','pill gold'):a?'<small>✓ '+a+'</small>':''}</section>${checked(t)?'<small>'+groups[r][t.g]+' · '+(a?'正常':x.log[0][0])+'</small>':'<div class="actions">'+btn('✓ 正常','normal('+k+')','ok')+btn('! 有问题','create('+k+')','bad')+'</div>'}</div>`
@@ -92,11 +176,11 @@ if(!page){
 body=`<div class="hero">${sketch()}<small>${boss?'全店巡检进度':r?'前厅 · 已检查':'后厨 · 已检查'}</small><div><span class="big">${n}</span> / ${a.length} 项</div><progress value="${p}" max="100"></progress><div class="stats"><span>正常 <b>${a.filter(t=>s.done[t.k]).length}</b></span><span>待检查 <b>${pending.length}</b></span><span>未解决 <b style="color:#ffdcab">${openCount()}</b></span></div></div>`
 let overview=''
 if(boss)overview='<h2>岗位进度</h2>'+[0,1].map(i=>{let [n,m,p]=stats(i);return '<div class="card"><section><strong>'+roles[i]+'</strong>'+btn(n+' / '+m+' 项　›','view('+i+')','plain')+'</section><progress max="100" value="'+p+'"></progress><small>待检查 '+(m-n)+' 项 · 未解决 '+s.issues.filter(x=>x.r===i&&x.status!==3).length+' 件</small></div>'}).join('')
-if(boss)body+='<section><h2>待跟进 · '+openCount()+'</h2>'+btn('全部问题 ›','go(2,1)','plain')+'</section>'+(issues().filter(x=>x.status!==3).sort((a,b)=>b.status-a.status).map(card).join('')||'暂无未解决问题')+overview
+if(boss)body+='<section><h2>待跟进 · '+openCount()+'</h2>'+btn('全部问题 ›','go(2,1)','plain')+'</section>'+(issues().filter(x=>x.status!==3).sort((a,b)=>b.status-a.status).map(card).join('')||'暂无未解决问题')+overview+spaceInfo()
 else body+=rounds()
 }else if(page===1)body='<div class="tabs">'+['全部','未解决','已解决'].map((l,i)=>btn(l,"filter='"+['all','open','closed'][i]+"';render()",filter===['all','open','closed'][i]?'on':'')).join('')+'</div>'+(issues().filter(x=>filter==='all'||(filter==='closed')===(x.status===3)).map(card).join('')||'<p>暂无相关问题</p>')
-else body='<h2>本次演示记录</h2>'+issues().map(card).join('')+a.filter(t=>s.done[t.k]).map(t=>'<div class="card">'+roles[t.r]+' · '+t.n+'<br><small>'+groups[t.r][t.g]+' · ✓ 正常 '+s.done[t.k]+'</small></div>').join('')
-app.innerHTML='<header><span style="display:flex;align-items:center;gap:8px"><span style="width:30px;display:flex;stroke-width:2">'+flower+'</span>LA PIVOINE</span><small>Pertuis · 云端测试</small></header><section class="who"><div><b>'+roles[r]+'</b><small>'+esc(identity.email)+'</small></div>'+btn('刷新','sync()','plain')+btn('退出登录','logout()')+'</section><section><h1>'+[boss?'门店巡检总览':r?'前厅巡检':'后厨巡检','问题跟进','巡检记录'][page]+'</h1><small>'+day+'</small></section>'+body+'<div class="note">云端测试 · 巴黎时间 · 仅展示当日记录<br>按需及周期任务记录后计入进度<br>'+btn('刷新云端记录','sync()','plain')+'</div><nav>'+[boss?'概况':'任务','问题 '+openCount(),'记录','临时发现问题'].map((v,i)=>btn('<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="'+['M4 4h16v16H4z M8 12l3 3 5-6','M12 3L2 21H22Z M12 9v5m0 3v.5','M12 7v5l4 2 M12 2a10 10 0 1 1-.01 0','M12 3v18M3 12h18'][i]+'"/></svg>'+v,i===3?'create()':'go(r,'+i+')',i===3?'add':page===i?'active':'')).join('')+'</nav>'
+else body=table()
+app.innerHTML='<header><span style="display:flex;align-items:center;gap:8px"><span style="width:30px;display:flex;stroke-width:2">'+flower+'</span>LA PIVOINE</span><small>'+(page===2&&boss?'两店':names[shop])+' · 测试</small></header><section class="who"><div><b>'+roles[r]+'</b><small>'+esc(identity.email)+'</small></div>'+btn('刷新','sync()','plain')+btn('退出登录','logout()')+'</section>'+(boss&&page!==2?picker():'')+'<section><h1>'+[boss?'门店巡检总览':r?'前厅巡检':'后厨巡检','问题跟进',boss?'巡检报表':'巡检记录'][page]+'</h1><small>'+day+'</small></section>'+body+'<div class="note">云端测试 · 巴黎时间 · 历史按发现日查询<br>按需及周期任务记录后计入进度<br>'+btn('刷新云端记录','sync()','plain')+'</div><nav>'+[boss?'概况':'任务','问题 '+openCount(),boss?'报表':'记录','临时发现问题'].map((v,i)=>btn('<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="'+['M4 4h16v16H4z M8 12l3 3 5-6','M12 3L2 21H22Z M12 9v5m0 3v.5','M12 7v5l4 2 M12 2a10 10 0 1 1-.01 0','M12 3v18M3 12h18'][i]+'"/></svg>'+v,i===3?'create()':'go(r,'+i+')',i===3?'add':page===i?'active':'')).join('')+'</nav>'
 }
 
 function normal(k){if(r===2)return;s.done[k]=now();save('已记录正常',{normal:true,r,k})}
@@ -105,14 +189,14 @@ function view(i){show(roles[i]+' · 今日明细',tasks[i].map(t=>'<div class="l
 const photo='<label>现场照片（选填）<input type=file name=pic accept="image/*"></label>'
 async function picture(file){if(!file.size)return '';let im=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,768/Math.max(im.width,im.height));c.width=im.width*scale;c.height=im.height*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 function form(title,html,action){show(title,'<form>'+html+'<button class="wide primary">保存记录</button></form>');let f=modal.querySelector('form');f.onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(f)),b=f.querySelector('.primary');b.disabled=true;try{let pic=await picture(data.pic);if(modal.open&&f.isConnected)action(data,pic)}catch{alert('无法读取照片，请换一张或不选照片。')}finally{b.disabled=false}}}
-function create(k){let t=tasks.flat().find(v=>v.k===k),time=now();form(t?t.n:'临时发现问题','<p>发现时间 '+time+' · '+roles[r]+'</p>'+(r===2?'<label>负责岗位<select name=role><option value=0>厨师长</option><option value=1>大厅经理</option></select></label>':'')+'<label>问题描述<textarea required name=desc placeholder="位置、发现的情况"></textarea></label>'+photo+'<label>处理办法<input name=plan placeholder="可稍后补充"></label><label>处理人员<input name=owner placeholder="姓名或岗位"></label><label>今日完成期限<input type=time name=due></label>',(d,pic)=>{let log=[[time,roles[r]+' · 发现问题',pic]];if(d.plan)log.push([now(),roles[r]+' · '+d.plan]);s.issues.unshift({k,r:+(d.role??r),n:t?t.n:'临时发现',desc:d.desc,owner:d.owner,due:d.due,status:d.plan?1:0,log});if(!t)page=1;save('已登记问题',s.issues[0])})}
-function detail(i){let x=s.issues[i];show(x.n+' · '+states[x.status],'<h2>'+esc(x.desc)+'</h2><small>'+roles[x.r]+' · '+esc(x.owner||'待安排')+' · '+esc(x.due||'未设期限')+'</small>'+x.log.map(([time,msg,pic])=>'<div class="line"><small>'+time+'</small><br>'+esc(msg)+(pic?'<img src="'+pic+'">':'')+'</div>').join('')+(r===2?'<p>由负责岗位处理和复查</p>':x.status===3?'':x.status===2?btn('复查通过','edit('+i+',3)','wide primary')+btn('未通过，继续处理','edit('+i+',1)','wide bad'):btn('登记处理办法','edit('+i+',1)','wide ok')+btn('记录处理结果，提交复查','edit('+i+',2)','wide primary')))}
-function edit(i,status){let x=s.issues[i];form(states[status],'<label>'+['','处理办法','处理结果','复查结果'][status]+'<textarea required name=msg></textarea></label><label>处理人员<input name=owner required></label>'+photo,(d,pic)=>{x.owner=d.owner;x.status=status;x.log.push([now(),roles[r]+' · '+states[status]+' · '+d.msg,pic]);save('已更新 · '+states[status],x)});modal.querySelector('input[name=owner]').value=x.owner||''}
+function create(k){let t=tasks.flat().find(v=>v.k===k),time=now();form(names[shop]+' · '+(t?t.n:'临时发现问题'),'<p>发现时间 '+time+' · '+roles[r]+'</p>'+(r===2?'<label>负责岗位<select name=role><option value=0>厨师长</option><option value=1>大厅经理</option></select></label>':'')+'<label>问题描述<textarea required name=desc placeholder="位置、发现的情况"></textarea></label>'+photo+'<label>处理办法<input name=plan placeholder="可稍后补充"></label><label>处理人员<input name=owner placeholder="姓名或岗位"></label><label>今日完成期限<input type=time name=due></label>',(d,pic)=>{let log=[[time,roles[r]+' · 发现问题',pic]];if(d.plan)log.push([now(),roles[r]+' · '+d.plan]);s.issues.unshift({k,r:+(d.role??r),n:t?t.n:'临时发现',desc:d.desc,owner:d.owner,due:d.due,status:d.plan?1:0,log});if(!t){page=1;filter='all'};save('已登记问题',s.issues[0])})}
+function detail(i,history=false){let x=(history?reportRows:s.issues)[i];show(x.n+' · '+states[x.status],'<small>'+names[x.store]+' · '+esc(x.when)+'</small><h2>'+esc(x.desc)+'</h2><small>'+roles[x.r]+' · '+esc(x.owner||'待安排')+' · '+esc(x.due||'未设期限')+'</small>'+x.log.map(([time,msg,pic])=>'<div class="line"><small>'+time+'</small><br>'+esc(msg)+(pic?'<img alt="加载照片" data-file="'+pic+'">':'')+'</div>').join('')+(history?'':r===2?'<p>由负责岗位处理和复查</p>':x.status===3?'':x.status===2?btn('复查通过','edit('+i+',3)','wide primary')+btn('未通过，继续处理','edit('+i+',1)','wide bad'):btn('登记处理办法','edit('+i+',1)','wide ok')+btn('记录处理结果，提交复查','edit('+i+',2)','wide primary')));photos(x)}
+function edit(i,status){let x=s.issues[i];form(states[status],'<label>'+['','处理办法','处理结果','复查结果'][status]+'<textarea required name=msg></textarea></label><label>处理人员<input name=owner required></label>'+photo,(d,pic)=>{x.owner=d.owner;x.status=status;x.log.push([parisDay()+' '+now(),roles[r]+' · '+states[status]+' · '+d.msg,pic]);save('已更新 · '+states[status],x)});modal.querySelector('input[name=owner]').value=x.owner||''}
 const localDemo=false
 const accounts=['chef','hall','boss']
 let identity=null, token='', expireTimer
 function loginPage(message=''){
- s={done:{},issues:[]};clearTimeout(expireTimer);identity=null;token='';r=-1;modal.close();toast.textContent=''
+ allToday=[];reportRows=[];capacity=null;s={done:{},issues:[]};clearTimeout(expireTimer);identity=null;token='';r=-1;modal.close();toast.textContent=''
  app.innerHTML=`<div class="welcome"><div class="crest">${flower}</div><b>LA PIVOINE</b><div>PERTUIS</div></div>
  <form id="signin" class="card"><small>餐厅巡检系统　/　${localDemo?'本机体验':'Supabase 登录'}</small><h1>欢迎回来</h1>
  <label>邮箱<input required type="email" name="email" autocomplete="username" placeholder="请输入账号邮箱" autocapitalize="off"></label>
@@ -137,11 +221,11 @@ function loginPage(message=''){
     if(!response.ok)throw Error('无法登录，请检查账号和密码')
     const data=await response.json(),meta=data.user?.app_metadata
     role=accounts.indexOf(meta?.lp17_role)
-    if(!data.access_token||role<0||meta.lp17_store!=='pertuis')throw Error('此账号未获 Pertuis 岗位授权')
-    token=data.access_token
+    if(!data.access_token||role<0||!Object.hasOwn(names,meta.lp17_store))throw Error('此账号未获 Pertuis 岗位授权')
+    shop=meta.lp17_store;reportTeam=reportShop="";historyDate=parisDay();token=data.access_token
     expireTimer=setTimeout(()=>loginPage('登录已过期，请重新登录'),data.expires_in*1000)
    }
-   await loadCloud();identity={role,email};go(role)
+   await loadCloud();if(role===2)await checkSpace();identity={role,email};go(role)
   }catch(error){err.textContent=error.message;submit.disabled=false}
  }
 }
