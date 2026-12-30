@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LP17 · 餐厅巡检</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dce5df;color:#193e35;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main,nav,dialog{width:min(100%,460px);margin:auto;background:#f7f8f4}main{min-height:100dvh;padding:18px 17px 135px}header,.row,section,nav,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font:bold 17px Georgia;letter-spacing:2px;margin:0 2px 17px}small,.muted{color:#677b72;font:13px/1.6 sans-serif;letter-spacing:0}button,input,textarea,select{font:inherit;color:inherit;border:0;border-radius:12px;padding:11px;background:white;min-width:0}button{cursor:pointer;font-size:14px;font-weight:600;touch-action:manipulation}button:active{transform:scale(.97)}.tabs{padding:4px;background:#e6ece6;border-radius:15px;gap:0}.tabs button{flex:1;background:none;color:#60756b;padding:10px 0}.tabs .on{background:white;color:#145747;box-shadow:0 2px 5px #163c2812}h1{font-size:25px;margin:18px 0 12px;letter-spacing:-.7px}h2{font-size:17px;margin:20px 0 12px}.hero{background:linear-gradient(115deg,#103e35,#206251);border-radius:23px;padding:19px;color:white;position:relative;overflow:hidden}.flower{position:absolute;width:270px;right:-84px;top:-67px;opacity:.13;pointer-events:none}.hero small{color:#d1e6db}.ring{width:85px;height:85px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#cdec9e var(--p),#ffffff26 0);position:relative}.ring b{background:#1b5649;border-radius:50%;width:73px;line-height:73px;text-align:center;font-size:21px}.big{font-size:33px;font-weight:600}.stats{border-top:1px solid #ffffff30;margin-top:15px;padding-top:13px;display:flex;justify-content:space-between;font-size:13px}.stats b{font-size:17px;margin-left:6px}.card{background:white;padding:15px;border:1px solid #e6ebe5;border-radius:17px;margin:10px 0;overflow-wrap:anywhere}.card strong{font-size:16px}.ok{background:#e5f4eb;color:#16604a}.bad{background:#fff0e9;color:#ae452c}.gold{background:#fbefd5;color:#8e5c16}.primary,nav .add{background:#155544;color:white}.wide{width:100%;margin-top:12px}.actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1}.pill{font-size:12px;padding:5px 9px;border-radius:8px;white-space:nowrap}summary{cursor:pointer;font-weight:600;list-style:none}summary:after{content:'⌄';color:#899a90;margin-left:8px}details p{font-size:14px;color:#51665d;margin:8px 0}nav{position:fixed;bottom:0;left:0;right:0;background:white;box-shadow:0 -4px 24px #2044380c;padding:9px 10px calc(10px + env(safe-area-inset-bottom));z-index:2}nav button{font-size:12px;padding:4px;color:#72837a;flex:1}nav .active{color:#095941;background:#eef6ee}nav .add{flex:1.55;padding:9px 0}svg.icon{display:block;width:22px;height:22px;margin:0 auto 4px}dialog{border:none;border-radius:22px;color:inherit;max-width:96vw;max-height:92dvh;padding:19px}dialog::backdrop{background:#07271f80}label{display:block;margin:13px 0;font-size:14px}input,textarea,select{width:100%;border:1px solid #dae3dc;margin-top:5px;font-size:16px}img{max-width:100%;border-radius:12px}progress{width:100%;accent-color:#20634b;height:9px}.plain{background:none;padding:6px;font-size:13px}.note{text-align:center;margin:24px 0;color:#77887f;font-size:12px}.line{padding:10px 0;border-bottom:1px solid #dae5df}#toast{position:fixed;bottom:105px;background:#143c33;color:white;border-radius:14px;padding:12px 18px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:4}#toast:empty{display:none}
+
+body{background:#e8e3dd;color:#302628}main,dialog{background:#faf7f1}header{color:#70243a}small,.muted,.note{color:#766966}.tabs{background:#efe8e0}.tabs button{color:#75625e}.tabs .on,.primary,nav .add{background:#732740;color:white}.hero{background:linear-gradient(115deg,#512030,#893450);padding:17px 19px;border-radius:20px}.hero small{color:#f9ded3}.hero progress{margin-top:14px;height:7px;appearance:none}.hero progress::-webkit-progress-bar{background:#ffffff33;border-radius:10px}.hero progress::-webkit-progress-value{background:#f9d79d;border-radius:10px}.sketch{position:absolute;right:13px;top:7px;width:119px;color:#ffdda9}.card{border-color:#eee5da;box-shadow:0 3px 8px #50230004}.card summary{font-size:17px}.card details p{color:#75635a}.actions button{padding:14px}.actions .ok{background:#206451;color:white}.actions .bad{background:#fcece5}nav button{color:#746463}nav .active{color:#732740;background:#f8e9ec}progress{accent-color:#732740}.alert{display:flex;align-items:center;text-align:left;background:#f8e8d2;color:#85421b;gap:12px;width:100%;margin-top:14px}.alert span{flex:1}.alert small{display:block;color:#825839;font-weight:400}.alert i{font-style:normal;font-size:23px}.shift{font-size:13px;color:#815f54;margin-top:16px}.done{padding:12px}.card strong{display:block;margin:6px 0}.card section small{min-width:0}select{max-width:52%}label select{max-width:100%}h1{font-size:24px}.note{line-height:2}.pill{flex-shrink:0}.hero .big{font: bold 37px Georgia}.stats{margin-top:9px;padding-top:10px}.sketch svg{display:block;width:100%}
+.welcome{text-align:center;background:linear-gradient(140deg,#512030,#893450);border-radius:24px;padding:27px 0 62px;color:#ffdfb4;font:12px Georgia;letter-spacing:4px}.welcome b{display:block;font: bold 23px Georgia;letter-spacing:3px;margin:12px 0 7px}.crest{width:75px;margin:auto}.crest svg{display:block;stroke-width:1.6}#signin{margin:-36px 12px 16px;padding:23px;box-shadow:0 10px 24px #4211210c}#signin input{padding:14px;border-color:#e4ddd4}#signin h1{margin-top:5px}#signin .primary{padding:15px;font-size:16px}#err{color:#a63628;font-size:14px}#signin+details{margin:0 12px}#signin+details summary{font-size:14px}.who{padding:10px 14px;background:#efe8e0;border-radius:14px}.who small{display:block;overflow-wrap:anywhere}.who button{flex-shrink:0}main:has(#signin){padding-bottom:20px}
+</style><main id="app"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
+<script>window.LP17_CONFIG={url:'https://rzoibnvhkcknikapygpw.supabase.co',publishableKey:'sb_publishable_ThQNre5JcoGeSSNOMosAKA_S_6_9iw1'}
+</script><script>
+const groups=[
+['早班开工','午餐出菜后','午餐巡视','日常检查','晚班开工','晚餐出菜后','晚餐巡视','按需与周期'],
+['早晨开工','午餐前厅巡视','晚餐前厅巡视','每周检查']]
+const kitchen=[['员工着装','逐人检查鞋子、衣裤清洁，帽子佩戴规范。'],['工位操作巡视','检查各工位操作、食品卫生安全和出品色香味，及时指导。']],food=[['自助餐台与热菜测温','出菜后立即巡视全台，检查品质与食品安全，另填热菜温度记录表。']],supply=[['供菜与损耗','整个餐期按时按量补菜，保证供应并减少浪费。']],hall=[['热餐台','确认开启，核对加热记录。'],['冷餐台','确认设备开启。'],['餐台与菜牌','检查漏水、菜牌清洁齐全且与菜品对应。'],['冰淇淋冰箱','外部清洁，内部无厚冰。'],['自助餐台食品','核对水果、甜点、奶酪、糖果和爆米花品质。'],['餐桌准备','桌面干净，餐巾纸和水杯已摆好。'],['客用座椅','逐区检查椅子清洁。'],['露台','检查桌椅和地面。'],['大厅员工仪容','着装、鞋子、头发整洁，长发扎起。']]
+const tasks=[[kitchen,food,supply,[['工位冰箱与日期标签','设备清洁、食品新鲜，开封及解冻食品贴日期标签，按店内标准核对是否超过3天。'],['工位卫生','工作台、工具、地面、墙壁及死角。'],['冷藏库与冷冻库','检查食材、地面、货架、库门、门槛、把手和出风口。'],['急冻机后台记录','检查每日记录，异常及时报告。']],kitchen,food,supply,[['WOK 区清洁','每两周安排专人清洁。'],['订货单','按需及规定日期编写并交指定订货人员。'],['到货验收','核对送货单与实物，差异或损坏立即报告。'],['货物入库','督促到货尽快送到指定位置。']]],[[['女卫生间','备足厕纸，更换垃圾袋。'],['男卫生间','检查厕纸、垃圾袋和小便池清洁球。'],['卫生间通风口','检查清洁情况，有积灰当天清洁。'],['门窗玻璃','检查门窗玻璃清洁。']],hall,hall,[['热餐台周记录','核对一周开启和加热记录完整性。'],['冰淇淋冰箱周清洁','清洁冰箱及出风口。']]]].map((a,r)=>a.flatMap((b,g)=>b.map(([n,d],i)=>({r,g,n,d,k:[r,g,i].join('-'),optional:g===a.length-1}))))
+const roles=['厨师长','大厅经理','老板'],states=['发现问题','处理中','待复查','已解决'],key='lp17-rounds-demo-v2',now=()=>new Date().toLocaleTimeString('zh-CN',{timeZone:'Europe/Paris',hour12:false}),day=new Date().toLocaleDateString('zh-CN',{timeZone:'Europe/Paris',month:'long',day:'numeric',weekday:'short'})
+let r=0,page=0,filter='all',s, timer
+const parisDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})
+let cloudDate,versions
+async function api(path,method='GET',body){
+ const {url,publishableKey}=window.LP17_CONFIG
+ const response=await fetch(url+'/rest/v1/lp17_checks'+path,{method,headers:{apikey:publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
+ if(!response.ok)throw Error('云端请求失败，请重新登录后核对')
+ return response.json()
+}
+async function loadCloud(){
+ const session=token,date=parisDay()
+ const rows=await api('?id=like.'+date+'*&order=changed.desc')
+ if(!session||session!==token)throw Error('请重新登录')
+ const next={done:{},issues:[]},rev=new Map()
+ for(const {id,item,team,rev:v,changed} of rows){
+  if(!item||item.r!==team)continue
+  rev.set(id,v)
+  if(item.normal){next.done[item.k]=new Date(changed).toLocaleTimeString('zh-CN',{timeZone:'Europe/Paris',hour12:false});continue}
+  if(!Array.isArray(item.log)||!item.log.length)continue
+  item.log=item.log.filter(Array.isArray).map(([time,msg,pic])=>[esc(time),msg,typeof pic==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(pic)?pic:''])
+  if(!item.log.length)continue
+  next.issues.push({...item,id})
+ }
+ s=next;versions=rev;cloudDate=date
+}
+async function sync(){
+ app.inert=true
+ try{await loadCloud();render()}catch(e){alert(e.message)}finally{app.inert=false}
+}
+async function save(msg,item){
+ const session=token
+ app.inert=modal.inert=true
+ try{
+  if(cloudDate!==parisDay())throw Error('已跨日，请刷新页面')
+  const id=item.id||cloudDate+'-'+(item.k||crypto.randomUUID()),rev=versions.get(id)
+  const rows=rev?await api('?id=eq.'+encodeURIComponent(id)+'&rev=eq.'+rev,'PATCH',{item}):await api('','POST',{id,team:item.r,item})
+  if(rows.length!==1)throw Error('记录已更新，请刷新核对')
+  await loadCloud()
+  modal.close();render();toast.textContent=msg+' · 已同步'
+  clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',2100)
+ }catch(e){if(token===session)loginPage('未确认保存，请重新登录核对，避免重复提交')}
+ finally{app.inert=modal.inert=false}
+}
+
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),flower='<svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor">'+Array.from({length:14},(_,i)=>'<ellipse rx="15" ry="24" cy="-23" transform="rotate('+i*360/14+')"/>').join('')+'</svg>',btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',issue=t=>s.issues.find(x=>x.k===t.k),checked=t=>s.done[t.k]||issue(t),visible=x=>r===2||x.r===r,issues=()=>s.issues.filter(visible),openCount=()=>issues().filter(x=>x.status!==3).length
+function stats(i){let a=tasks[i].filter(t=>!t.optional||checked(t)),n=a.filter(checked).length;return [n,a.length,Math.round(n*100/a.length)]}
+function go(i,p=0){if(!identity||identity.role!==i)return;r=i;page=p;filter='all';render();scrollTo(0,0)}
+
+function card(x){return '<div class="card" onclick="detail('+s.issues.indexOf(x)+')"><section><small>'+roles[x.r]+' · '+esc(x.n)+'</small><b class="pill '+(x.status===3?'ok':x.status?'gold':'bad')+'">'+states[x.status]+'</b></section><strong>'+esc(x.desc)+'</strong><section><small>'+x.log[0][0]+' · '+esc(x.owner||'待安排')+(x.due?' · 期限 '+esc(x.due):'')+'</small><button class="plain">详情 ›</button></section></div>'}
+function task(t){
+ const x=issue(t),a=s.done[t.k],k="'"+t.k+"'"
+ return `<div class="card ${checked(t)?'done':''}"><section><details ${checked(t)?'':'open'}><summary>${t.n}</summary><p>${t.d}</p></details>${x?btn(states[x.status]+' ›','detail('+s.issues.indexOf(x)+')','pill gold'):a?'<small>✓ '+a+'</small>':''}</section>${checked(t)?'<small>'+groups[r][t.g]+' · '+(a?'正常':x.log[0][0])+'</small>':'<div class="actions">'+btn('✓ 正常','normal('+k+')','ok')+btn('! 有问题','create('+k+')','bad')+'</div>'}</div>`
+}
+function sketch(){
+ const lines=[
+ 'M27 86H93L98 41C124 38 116 6 91 15C81 -1 52 -1 44 15C17 3 4 41 25 44ZM27 71H94M44 70L40 40M60 70V34M77 70L81 40M19 93H102',
+ 'M9 78H121L114 84H16ZM18 73C22 14 108 14 112 73ZM65 29V21M59 16A6 6 0 1 0 71 16A6 6 0 1 0 59 16M30 61Q33 49 48 42M32 91H99',
+ 'M17 85H113M23 85V41M107 85V41M15 34L27 12H103L115 34ZM15 34q10 20 20 0q10 20 20 0q10 20 20 0q10 20 20 0q10 20 20 0M35 34L42 12M55 34L57 12M75 34L73 12M95 34L88 12M34 85V52H56V85M67 52H97V73H67ZM82 52V73M11 92H119']
+ return '<div class="sketch"><svg viewBox="0 0 130 100" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+lines[r]+'"/></svg></div>'
+}
+function rounds(){
+ let waiting=issues().filter(x=>x.status!==3).sort((a,b)=>b.status-a.status)
+ let first=waiting[0]
+ let alert=first?btn('<i>◷</i><span>'+states[first.status]+' · '+esc(first.n)+'<small>'+esc(first.desc)+'</small></span>›','detail('+s.issues.indexOf(first)+')','alert'):''
+ let options=['待检查优先','全部时段',...groups[r]]
+ let menu='<section><h2>巡检清单</h2><select aria-label="筛选巡检时段" style="width:auto;font-size:13px" onchange="filter=this.value;render()">'+options.map((g,i)=>'<option value="'+(i-2)+'" '+(+filter===i-2?'selected':'')+'>'+g+'</option>').join('')+'</select></section>'
+ let rows=groups[r].map((g,i)=>{
+ let all=tasks[r].filter(t=>t.g===i)
+ let list=all.filter(t=>filter==='all'||filter==-2?!checked(t):filter==-1||filter==i)
+ return list.length?'<section class="shift"><b>'+g+'</b><small>'+(all[0].optional?'到期或发生时记录':all.filter(checked).length+' / '+all.length)+'</small></section>'+list.map(task).join(''):''
+ }).join('')
+ return alert+menu+(rows||'本轮已完成')+btn('查看已检查记录 ›','go(r,2)','wide')
+}
+function render(){if(!identity||r!==identity.role)return loginPage();
+let boss=r===2,a=tasks.flat().filter(visible).filter(t=>!t.optional||checked(t)),n=a.filter(checked).length,p=Math.round(n*100/a.length),pending=a.filter(t=>!checked(t)),body=''
+if(!page){
+body=`<div class="hero">${sketch()}<small>${boss?'全店巡检进度':r?'前厅 · 已检查':'后厨 · 已检查'}</small><div><span class="big">${n}</span> / ${a.length} 项</div><progress value="${p}" max="100"></progress><div class="stats"><span>正常 <b>${a.filter(t=>s.done[t.k]).length}</b></span><span>待检查 <b>${pending.length}</b></span><span>未解决 <b style="color:#ffdcab">${openCount()}</b></span></div></div>`
+let overview=''
+if(boss)overview='<h2>岗位进度</h2>'+[0,1].map(i=>{let [n,m,p]=stats(i);return '<div class="card"><section><strong>'+roles[i]+'</strong>'+btn(n+' / '+m+' 项　›','view('+i+')','plain')+'</section><progress max="100" value="'+p+'"></progress><small>待检查 '+(m-n)+' 项 · 未解决 '+s.issues.filter(x=>x.r===i&&x.status!==3).length+' 件</small></div>'}).join('')
+if(boss)body+='<section><h2>待跟进 · '+openCount()+'</h2>'+btn('全部问题 ›','go(2,1)','plain')+'</section>'+(issues().filter(x=>x.status!==3).sort((a,b)=>b.status-a.status).map(card).join('')||'暂无未解决问题')+overview
+else body+=rounds()
+}else if(page===1)body='<div class="tabs">'+['全部','未解决','已解决'].map((l,i)=>btn(l,"filter='"+['all','open','closed'][i]+"';render()",filter===['all','open','closed'][i]?'on':'')).join('')+'</div>'+(issues().filter(x=>filter==='all'||(filter==='closed')===(x.status===3)).map(card).join('')||'<p>暂无相关问题</p>')
+else body='<h2>本次演示记录</h2>'+issues().map(card).join('')+a.filter(t=>s.done[t.k]).map(t=>'<div class="card">'+roles[t.r]+' · '+t.n+'<br><small>'+groups[t.r][t.g]+' · ✓ 正常 '+s.done[t.k]+'</small></div>').join('')
+app.innerHTML='<header><span style="display:flex;align-items:center;gap:8px"><span style="width:30px;display:flex;stroke-width:2">'+flower+'</span>LA PIVOINE</span><small>Pertuis · 云端测试</small></header><section class="who"><div><b>'+roles[r]+'</b><small>'+esc(identity.email)+'</small></div>'+btn('刷新','sync()','plain')+btn('退出登录','logout()')+'</section><section><h1>'+[boss?'门店巡检总览':r?'前厅巡检':'后厨巡检','问题跟进','巡检记录'][page]+'</h1><small>'+day+'</small></section>'+body+'<div class="note">云端测试 · 巴黎时间 · 仅展示当日记录<br>按需及周期任务记录后计入进度<br>'+btn('刷新云端记录','sync()','plain')+'</div><nav>'+[boss?'概况':'任务','问题 '+openCount(),'记录','临时发现问题'].map((v,i)=>btn('<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="'+['M4 4h16v16H4z M8 12l3 3 5-6','M12 3L2 21H22Z M12 9v5m0 3v.5','M12 7v5l4 2 M12 2a10 10 0 1 1-.01 0','M12 3v18M3 12h18'][i]+'"/></svg>'+v,i===3?'create()':'go(r,'+i+')',i===3?'add':page===i?'active':'')).join('')+'</nav>'
+}
+
+function normal(k){if(r===2)return;s.done[k]=now();save('已记录正常',{normal:true,r,k})}
+function show(title,html){modal.innerHTML='<section><strong>'+esc(title)+'</strong>'+btn('关闭','modal.close()','plain')+'</section>'+html;modal.showModal();modal.scrollTop=0}
+function view(i){show(roles[i]+' · 今日明细',tasks[i].map(t=>'<div class="line"><small>'+groups[i][t.g]+'</small><section>'+t.n+'<small>'+(s.done[t.k]?'正常 '+s.done[t.k]:issue(t)?states[issue(t).status]+' '+issue(t).log[0][0]:t.optional?'按需或到期':'待检查')+'</small></section></div>').join(''))}
+const photo='<label>现场照片（选填）<input type=file name=pic accept="image/*"></label>'
+async function picture(file){if(!file.size)return '';let im=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,768/Math.max(im.width,im.height));c.width=im.width*scale;c.height=im.height*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
+function form(title,html,action){show(title,'<form>'+html+'<button class="wide primary">保存记录</button></form>');let f=modal.querySelector('form');f.onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(f)),b=f.querySelector('.primary');b.disabled=true;try{let pic=await picture(data.pic);if(modal.open&&f.isConnected)action(data,pic)}catch{alert('无法读取照片，请换一张或不选照片。')}finally{b.disabled=false}}}
+function create(k){let t=tasks.flat().find(v=>v.k===k),time=now();form(t?t.n:'临时发现问题','<p>发现时间 '+time+' · '+roles[r]+'</p>'+(r===2?'<label>负责岗位<select name=role><option value=0>厨师长</option><option value=1>大厅经理</option></select></label>':'')+'<label>问题描述<textarea required name=desc placeholder="位置、发现的情况"></textarea></label>'+photo+'<label>处理办法<input name=plan placeholder="可稍后补充"></label><label>处理人员<input name=owner placeholder="姓名或岗位"></label><label>今日完成期限<input type=time name=due></label>',(d,pic)=>{let log=[[time,roles[r]+' · 发现问题',pic]];if(d.plan)log.push([now(),roles[r]+' · '+d.plan]);s.issues.unshift({k,r:+(d.role??r),n:t?t.n:'临时发现',desc:d.desc,owner:d.owner,due:d.due,status:d.plan?1:0,log});if(!t)page=1;save('已登记问题',s.issues[0])})}
+function detail(i){let x=s.issues[i];show(x.n+' · '+states[x.status],'<h2>'+esc(x.desc)+'</h2><small>'+roles[x.r]+' · '+esc(x.owner||'待安排')+' · '+esc(x.due||'未设期限')+'</small>'+x.log.map(([time,msg,pic])=>'<div class="line"><small>'+time+'</small><br>'+esc(msg)+(pic?'<img src="'+pic+'">':'')+'</div>').join('')+(r===2?'<p>由负责岗位处理和复查</p>':x.status===3?'':x.status===2?btn('复查通过','edit('+i+',3)','wide primary')+btn('未通过，继续处理','edit('+i+',1)','wide bad'):btn('登记处理办法','edit('+i+',1)','wide ok')+btn('记录处理结果，提交复查','edit('+i+',2)','wide primary')))}
+function edit(i,status){let x=s.issues[i];form(states[status],'<label>'+['','处理办法','处理结果','复查结果'][status]+'<textarea required name=msg></textarea></label><label>处理人员<input name=owner required></label>'+photo,(d,pic)=>{x.owner=d.owner;x.status=status;x.log.push([now(),roles[r]+' · '+states[status]+' · '+d.msg,pic]);save('已更新 · '+states[status],x)});modal.querySelector('input[name=owner]').value=x.owner||''}
+const localDemo=false
+const accounts=['chef','hall','boss']
+let identity=null, token='', expireTimer
+function loginPage(message=''){
+ s={done:{},issues:[]};clearTimeout(expireTimer);identity=null;token='';r=-1;modal.close();toast.textContent=''
+ app.innerHTML=`<div class="welcome"><div class="crest">${flower}</div><b>LA PIVOINE</b><div>PERTUIS</div></div>
+ <form id="signin" class="card"><small>餐厅巡检系统　/　${localDemo?'本机体验':'Supabase 登录'}</small><h1>欢迎回来</h1>
+ <label>邮箱<input required type="email" name="email" autocomplete="username" placeholder="请输入账号邮箱" autocapitalize="off"></label>
+ <label>密码<div style="position:relative"><input required type="password" name="password" autocomplete="current-password" placeholder="请输入密码" style="padding-right:60px"><button type="button" class="plain" id="reveal" style="position:absolute;right:9px;top:11px">显示</button></div></label>
+ <div role="alert" id="err">${esc(message)}</div><button class="primary wide" type="submit">登录　→</button></form>
+ <div class="note">云端测试 · 请勿录入真实员工资料或真实照片</div>`
+ scrollTo(0,0)
+ const f=document.querySelector('#signin'),pw=f.elements.password
+ document.querySelector('#reveal').onclick=e=>{pw.type=pw.type==='text'?'password':'text';e.target.textContent=pw.type==='text'?'隐藏':'显示'}
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  const submit=f.querySelector('[type=submit]'),err=f.querySelector('#err')
+  submit.disabled=true;err.textContent=''
+  const email=f.elements.email.value.trim().toLowerCase()
+  try{
+   let role
+   {
+    const c=window.LP17_CONFIG
+    if(!c?.url||!c?.publishableKey)throw Error('尚未配置 Supabase，请联系管理员')
+
+    const response=await fetch(c.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:c.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw.value})})
+    if(!response.ok)throw Error('无法登录，请检查账号和密码')
+    const data=await response.json(),meta=data.user?.app_metadata
+    role=accounts.indexOf(meta?.lp17_role)
+    if(!data.access_token||role<0||meta.lp17_store!=='pertuis')throw Error('此账号未获 Pertuis 岗位授权')
+    token=data.access_token
+    expireTimer=setTimeout(()=>loginPage('登录已过期，请重新登录'),data.expires_in*1000)
+   }
+   await loadCloud();identity={role,email};go(role)
+  }catch(error){err.textContent=error.message;submit.disabled=false}
+ }
+}
+
+function logout(){
+ if(token)fetch(window.LP17_CONFIG.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:window.LP17_CONFIG.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
+ loginPage()
+}
+loginPage()
+</script></html>
